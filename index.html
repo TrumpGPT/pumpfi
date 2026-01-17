@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PumpfiAgent - Autonomous Pump.fun Trading Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #ff6b35;
+            --light-orange: #ff8c42;
+            --dark-orange: #e55125;
+            --pure-black: #000000;
+            --dark-bg: #0a0a0a;
+            --darker-bg: #050505;
+            --card-bg: #1a1a1a;
+            --border-color: rgba(255, 107, 53, 0.2);
+            --text-gray: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--pure-black);
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Clean background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--pure-black);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
+        header {
+            padding: 30px 0;
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: none;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--pure-black);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, var(--primary-orange), var(--light-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-orange);
+            transition: width 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary-orange);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--light-orange), var(--primary-orange), var(--dark-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: slideDown 1s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero .subtitle {
+            font-size: 20px;
+            color: var(--primary-orange);
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            animation: slideDown 1s ease-out 0.2s both;
+        }
+
+        .hero .description {
+            font-size: 16px;
+            color: var(--text-gray);
+            max-width: 600px;
+            margin: 0 auto 50px;
+            line-height: 1.8;
+            animation: slideDown 1s ease-out 0.4s both;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 50px;
+            background: transparent;
+            border: 2px solid var(--primary-orange);
+            color: var(--primary-orange);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            animation: slideDown 1s ease-out 0.6s both;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-orange);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .cta-button:hover {
+            color: var(--pure-black);
+        }
+
+        .cta-button:hover::before {
+            left: 0;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 80px 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--primary-orange), var(--light-orange));
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-orange);
+        }
+
+        .stat-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--primary-orange);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Features */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 60px;
+            color: var(--primary-orange);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 0;
+            background: linear-gradient(to bottom, var(--primary-orange), var(--dark-orange));
+            transition: height 0.3s;
+        }
+
+        .feature-card:hover::after {
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateX(10px);
+            border-color: var(--primary-orange);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-orange);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .feature-description {
+            color: var(--text-gray);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* Tech Stack */
+        .tech-stack {
+            background: var(--darker-bg);
+            padding: 80px 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .tech-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tech-item:hover {
+            border-color: var(--primary-orange);
+            transform: scale(1.05);
+        }
+
+        .tech-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            color: var(--primary-orange);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* How It Works */
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary-orange), var(--dark-orange));
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            text-align: right;
+            margin-right: calc(50% + 40px);
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: calc(50% + 40px);
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+        }
+
+        .timeline-number {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: var(--pure-black);
+            border: 3px solid var(--primary-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary-orange);
+        }
+
+        .timeline-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            color: var(--primary-orange);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .timeline-description {
+            color: var(--text-gray);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* Footer */
+        footer {
+            padding: 60px 0 30px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .social-links {
+            margin-bottom: 30px;
+        }
+
+        .social-links a {
+            color: #ffffff;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            color: var(--primary-orange);
+        }
+
+        .copyright {
+            color: var(--text-gray);
+            font-size: 12px;
+        }
+
+        /* Terminal effect */
+        .terminal {
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid var(--primary-orange);
+            padding: 20px;
+            margin: 40px 0;
+            font-family: 'JetBrains Mono', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal::before {
+            content: '> INITIALIZING PUMPFI AGENT...';
+            display: block;
+            color: var(--primary-orange);
+            margin-bottom: 10px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .terminal-text {
+            color: var(--text-gray);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Wallet Section */
+        .wallet-card {
+            background: var(--card-bg);
+            border: 2px solid var(--primary-orange);
+            padding: 40px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .wallet-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            color: var(--primary-orange);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .wallet-address {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            color: #ffffff;
+            background: var(--pure-black);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            word-break: break-all;
+            letter-spacing: 1px;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 2px solid var(--primary-orange);
+            color: var(--primary-orange);
+            padding: 12px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-orange);
+            color: var(--pure-black);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 42px;
+            }
+
+            .timeline::before {
+                left: 30px;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+            }
+
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin: 0;
+                margin-left: 60px;
+                text-align: left;
+            }
+
+            .timeline-number {
+                left: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">PumpfiAgent</div>
+                <nav>
+                    <a href="#features">Features</a>
+                    <a href="#how">How It Works</a>
+                    <a href="#tech">Tech</a>
+                    <a href="https://x.com/PumpfiAgent" target="_blank">Twitter</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>PumpfiAgent</h1>
+            <div class="subtitle">Autonomous Pump.fun Trading</div>
+            <p class="description">
+                The most advanced AI-powered trading agent for Solana's pump.fun ecosystem. 
+                Execute lightning-fast trades, analyze tokens in real-time, and dominate the meme coin market with autonomous precision.
+            </p>
+            <a href="#how" class="cta-button">Learn How It Works</a>
+        </div>
+    </section>
+
+    <section class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">&lt;100ms</div>
+                <div class="stat-label">Execution Speed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Autonomous Operation</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">On-Chain Analysis</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">∞</div>
+                <div class="stat-label">Scalability</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: var(--darker-bg); padding: 60px 0;">
+        <div class="container">
+            <h2 class="section-title">Agent Wallet</h2>
+            <div class="wallet-card">
+                <div class="wallet-label">Trading Agent Solana Address</div>
+                <div class="wallet-address">HWSDs4uvfuFfXcvoHmnXrLh8jXbsJBZQArjY74uiMCfr</div>
+                <button class="copy-btn" onclick="copyWallet()">Copy Address</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section">
+        <div class="container">
+            <h2 class="section-title">Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">Lightning Execution</h3>
+                    <p class="feature-description">
+                        Execute trades in milliseconds with direct Solana RPC integration. 
+                        Snipe launches before the competition even loads their wallet.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3 class="feature-title">Smart Analysis</h3>
+                    <p class="feature-description">
+                        AI-powered token analysis checks liquidity, holder distribution, social signals, 
+                        and contract safety before making any trade.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3 class="feature-title">Risk Management</h3>
+                    <p class="feature-description">
+                        Automated stop-loss, take-profit targets, and position sizing. 
+                        Protect your capital while maximizing opportunities.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">Real-Time Monitoring</h3>
+                    <p class="feature-description">
+                        Monitor pump.fun launches 24/7. Get instant notifications and execution 
+                        on tokens that match your custom criteria.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3 class="feature-title">Custom Strategies</h3>
+                    <p class="feature-description">
+                        Build your own trading strategies with customizable parameters. 
+                        Launch sniping, volume tracking, or whale wallet copying.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3 class="feature-title">Secure & Private</h3>
+                    <p class="feature-description">
+                        Your keys, your crypto. All operations run on your infrastructure 
+                        with full custody of your assets at all times.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="tech-stack">
+        <div class="container">
+            <h2 class="section-title">Technology Stack</h2>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <div class="tech-name">Solana Web3.js</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Anchor Framework</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Pump.fun SDK</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Helius RPC</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">DexScreener API</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Node.js Runtime</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="how" class="section">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            
+            <div class="terminal">
+                <div class="terminal-text">
+                    [✓] Connected to Solana Mainnet<br>
+                    [✓] Monitoring pump.fun program: 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P<br>
+                    [✓] WebSocket subscriptions active<br>
+                    [✓] Strategy loaded: LAUNCH_SNIPER_V2<br>
+                    [⚡] Waiting for opportunities...
+                </div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-number">1</div>
+                    <div class="timeline-content">
+                        <h3 class="timeline-title">Detection</h3>
+                        <p class="timeline-description">
+                            PumpfiAgent monitors the pump.fun program in real-time using WebSocket subscriptions. 
+                            The instant a new token is created, the agent detects it and begins analysis.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">2</div>
+                    <div class="timeline-content">
+                        <h3 class="timeline-title">Analysis</h3>
+                        <p class="timeline-description">
+                            Within milliseconds, the agent analyzes token metadata, initial liquidity, 
+                            dev wallet holdings, social links, and contract safety. AI models score 
+                            the token against your predefined criteria.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">3</div>
+                    <div class="timeline-content">
+                        <h3 class="timeline-title">Execution</h3>
+                        <p class="timeline-description">
+                            If the token passes all checks, PumpfiAgent constructs and submits a transaction 
+                            to the Solana blockchain. Using priority fees and optimized RPC endpoints, 
+                            your buy order lands before manual traders can react.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">4</div>
+                    <div class="timeline-content">
+                        <h3 class="timeline-title">Management</h3>
+                        <p class="timeline-description">
+                            Once in position, the agent monitors price action and automatically executes 
+                            your exit strategy. Stop-losses protect downside, take-profit orders lock in gains, 
+                            and trailing stops maximize winning trades.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-number">5</div>
+                    <div class="timeline-content">
+                        <h3 class="timeline-title">Reporting</h3>
+                        <p class="timeline-description">
+                            Every trade is logged with full analytics. Review performance metrics, 
+                            win rates, PnL breakdowns, and optimize your strategies based on real data.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: var(--darker-bg); padding: 100px 0;">
+        <div class="container" style="text-align: center;">
+            <h2 class="section-title">Ready to Dominate Pump.fun?</h2>
+            <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 40px; font-size: 18px;">
+                Join the autonomous trading revolution. Follow our development on Twitter.
+            </p>
+            <a href="https://x.com/PumpfiAgent" target="_blank" class="cta-button">Follow @PumpfiAgent</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="https://x.com/PumpfiAgent" target="_blank">Twitter</a>
+                <a href="#tech">Documentation</a>
+                <a href="#features">Features</a>
+            </div>
+            <div class="copyright">
+                © 2026 PumpfiAgent. Autonomous Trading Agent for Solana.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function copyWallet() {
+            const walletAddress = 'HWSDs4uvfuFfXcvoHmnXrLh8jXbsJBZQArjY74uiMCfr';
+            navigator.clipboard.writeText(walletAddress).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                    btn.textContent = 'Copy Address';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
